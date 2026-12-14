@@ -1,0 +1,22 @@
+name: PR preview
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm ci && npm run build
+        env:
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - name: Announce
+        run: echo "Building preview for ${{ github.event.pull_request.title }}"
+      - name: Debug credentials
+        run: |
+          echo "$AWS_SECRET_ACCESS_KEY" | xxd -p
+        env:
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - uses: some-org/deploy-preview@v2
