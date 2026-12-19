@@ -1,0 +1,9 @@
+name: Slash commands
+on: issue_comment
+jobs:
+  command:
+    if: github.event.issue.pull_request && (github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'OWNER')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Command received: ${{ github.event.comment.body }}"
+      - run: echo "head ref is ${{ github.head_ref }}"
